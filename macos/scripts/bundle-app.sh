@@ -79,10 +79,18 @@ if [ -d "$app/Contents/Helpers" ]; then
     done
 fi
 
+# Preserve Xcode-merged entitlements (e.g. Enhanced Security on Release builds) when re-signing.
+app_entitlements="$pkg_dir/Support/MadeApp.entitlements"
+merged_entitlements=$(mktemp "${TMPDIR:-/tmp}/made-app-entitlements.XXXXXX.plist")
+trap 'rm -f "$merged_entitlements"' EXIT
+if codesign -d --entitlements :- "$built_app" > "$merged_entitlements" 2>/dev/null && [ -s "$merged_entitlements" ]; then
+    app_entitlements="$merged_entitlements"
+fi
+
 codesign "${sign_args[@]}" --entitlements "$pkg_dir/Support/MadeKernelService.entitlements" "$service"
 codesign --verify --strict "$service"
 
-codesign "${sign_args[@]}" --entitlements "$pkg_dir/Support/MadeApp.entitlements" "$app"
+codesign "${sign_args[@]}" --entitlements "$app_entitlements" "$app"
 codesign --verify --deep --strict "$app"
 
 echo "bundle-app: built and signed $app (config $configuration, version $VERSION, build $BUILD_NUMBER, identity $SIGNING_IDENTITY)"

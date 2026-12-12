@@ -64,14 +64,14 @@ bundle:
 package:
 	$(PKG_PATH)/scripts/package-release.sh --dry-run
 
-test-ui: bundle
+test-ui:
 ifdef FILTER
 	xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) $(if $(findstring MadeUITests/,$(FILTER)),-only-testing:$(FILTER),-only-testing:MadeUITests/$(FILTER))
 else
 	xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) -only-testing:MadeUITests
 endif
 
-test-viewport: bundle
+test-viewport:
 ifdef FILTER
 	MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) $(if $(findstring MadeUITests/,$(FILTER)),-only-testing:$(FILTER),-only-testing:MadeUITests/$(FILTER))
 else

@@ -41,18 +41,8 @@ class MadeUITestCase: XCTestCase {
             }
             app = XCUIApplication(url: appURL)
         } else {
-            let thisFile = URL(fileURLWithPath: #filePath)
-            // #filePath is macos/UITests/MadeUITestCase.swift -> deletingLastPathComponent gives macos/UITests -> deletingLastPathComponent gives macos
-            let macosDir = thisFile.deletingLastPathComponent().deletingLastPathComponent()
-            let bundledAppURL = macosDir
-                .appendingPathComponent(".build", isDirectory: true)
-                .appendingPathComponent("Made.app", isDirectory: true)
-            if FileManager.default.fileExists(atPath: bundledAppURL.path) {
-                app = XCUIApplication(url: bundledAppURL)
-            } else {
-                // Launched directly from Made.xcodeproj where TEST_TARGET_NAME = Made.
-                app = XCUIApplication()
-            }
+            // Launches the freshly built TEST_TARGET_NAME (Made) from Made.xcodeproj.
+            app = XCUIApplication()
         }
 
         self.app = app
