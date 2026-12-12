@@ -23,7 +23,7 @@ Then navigate based on your task:
 | Writing tests or running verification | [testing](./guides/testing.md) |
 | Building from source or modifying dependencies | [building from source](./guides/building-from-source.md) |
 | About to open a PR | [conventions](./guides/conventions.md) |
-| Picking up the next engineering milestone | [roadmap](./roadmap/phases.md) → [Phase 4](./roadmap/phase-4-cad-depth.md) |
+| Picking up the next engineering milestone | [CAD/CAE curriculum](./roadmap/curriculum.md) → [roadmap](./roadmap/phases.md) |
 | Checking what is built and what is planned | [feature matrix](./feature-matrix.md) |
 | Checking test coverage by type | [test plan](./test-plan.md) |
 | Reading audit findings | [reviews](./reviews/) and [parked findings](./parked-findings.md) |
@@ -39,8 +39,8 @@ Then navigate based on your task:
 | **UI Framework** | SwiftUI (macOS 26+; iPadOS is planned, #84) |
 | **3D Rendering** | Metal 4, MetalKit (`MTKView`), MSL shaders compiled at build time |
 | **Memory Architecture** | Metal buffers allocated with `.storageModeShared`; mesh arrays are copied in at upload |
-| **Geometry Kernel (Tier 1)** | Pure-Swift CSG (`nicklockwood/Euclid` 0.9.6) permanently retained for fast preview and tests ([ADR-D9](./architecture/adr/ADR-D9-fate-of-euclid-mesh-path.md), #247) |
-| **Geometry Kernel (Tier 2)** | Canonical B-rep kernel ([ADR-D1](./architecture/adr/ADR-D1-canonical-geometry-kernel.md), #142), OpenCASCADE B-Rep and STEP import and export through `OCCTSwift` 3.0.0, declared in `Package.swift` (#82). IGES has no entry point (#404). The Swift fallback is planned (#418) |
+| **Geometry Kernel (Tier 1)** | Pure-Swift CSG (`nicklockwood/Euclid` 0.10.12) permanently retained for fast preview and tests ([ADR-D9](./architecture/adr/ADR-D9-fate-of-euclid-mesh-path.md), #247) |
+| **Geometry Kernel (Tier 2)** | Canonical B-rep kernel ([ADR-D1](./architecture/adr/ADR-D1-canonical-geometry-kernel.md), #142), OpenCASCADE B-Rep and STEP import and export through `OCCTSwift` 4.0.1, declared in `Package.swift` (#82). IGES has no entry point (#404). The Swift fallback is planned (#418) |
 | **Modeling Paradigm** | Hybrid history-based feature list recording direct edits as features; multi-body parts by default ([ADR-D2](./architecture/adr/ADR-D2-modeling-paradigm-and-document-model.md), #143, #150) |
 | **Topological Naming** | Query-based references from generation history (`BRepTools_History`) with fallback geometric signatures; index prohibition ([ADR-D3](./architecture/adr/ADR-D3-topological-naming.md), #144, #152) |
 | **2D Constraint Solver** | FreeCAD `planegcs` (LGPL-2.1) with clean-room Swift fallback in `libs/` ([ADR-D4](./architecture/adr/ADR-D4-2d-constraint-solver.md), #146, #37, #415) |
@@ -56,7 +56,7 @@ Then navigate based on your task:
 ```
 macos/
   Package.swift           # Swift 6 Package manifest defining MadeCore, MadeApp, and MadeKernelService
-  UITests/                # MadeUITests.xcodeproj UI test target launching script-built Made.app (ADR-D10)
+  UITests/                # XCUITest sources for MadeUITests target in Made.xcodeproj (ADR-D10)
   Sources/
     MadeCore/             # Core engineering library
       Kernel/             # Geometry generators, CSG engine, KernelClient actor

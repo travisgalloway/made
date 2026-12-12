@@ -15,7 +15,7 @@
     {
       "id": "euclid",
       "name": "Euclid",
-      "version": "0.9.6",
+      "version": "0.10.12",
       "spdxIdentifier": "MIT",
       "copyright": "Copyright (c) 2018 Nick Lockwood",
       "homepageURL": "https://github.com/nicklockwood/Euclid",
@@ -25,7 +25,7 @@
     {
       "id": "occtswift",
       "name": "OCCTSwift",
-      "version": "3.0.0",
+      "version": "4.0.1",
       "spdxIdentifier": "LGPL-2.1-only",
       "copyright": "Copyright (c) 2024-2026 SecondMouseAU",
       "homepageURL": "https://github.com/SecondMouseAU/OCCTSwift",

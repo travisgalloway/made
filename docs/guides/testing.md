@@ -6,7 +6,7 @@ The testing architecture in `made` is built on Swift Package Manager (`swift tes
 
 ## Test Suites Overview
 
-`MadeCoreTests` has 69 test files and 951 tests, and `MadeAppTests` has 16 files and 200 tests. All of them are unit tests that run in process. While SwiftPM targets hold in-process unit tests, end-to-end and UI testing is defined under ADR-D10 using XCUITest in `macos/UITests/MadeUITests.xcodeproj` and offscreen golden image comparisons under `macos/Tests/Goldens/`. `MadeAppTests` constructs individual SwiftUI views, such as `ViewportStatusBar`, and tests `WorkspaceModel`. The table below lists a subset of the suites. `docs/test-plan.md` Table 2 maps 1,150 of the 1,151 tests to capabilities. `MetalRendererGeometryTests` and `ShaderLibraryTests` create Metal devices, and the renderer tests need Metal 4.
+`MadeCoreTests` has 69 test files and 951 tests, and `MadeAppTests` has 16 files and 200 tests. All of them are unit tests that run in process. While SwiftPM targets hold in-process unit tests, end-to-end and UI testing is defined under ADR-D10 using the `MadeUITests` target in `Made.xcodeproj` and offscreen golden image comparisons under `macos/Tests/Goldens/`. `MadeAppTests` constructs individual SwiftUI views, such as `ViewportStatusBar`, and tests `WorkspaceModel`. The table below lists a subset of the suites. `docs/test-plan.md` Table 2 maps 1,150 of the 1,151 tests to capabilities. `MetalRendererGeometryTests` and `ShaderLibraryTests` create Metal devices, and the renderer tests need Metal 4.
 
 | Suite Name | Target Module | What It Verifies |
 | ---------- | ------------- | ---------------- |
@@ -65,7 +65,7 @@ To check the recompute failure message by hand, run a debug build and choose Deb
 
 ## UI and Viewport Testing
 
-End-to-end and UI testing is organized into four validation layers and a Panel E2E suite under ADR-D10. The UI testing harness lives in `macos/UITests/MadeUITests.xcodeproj` and exercises the bundled application (`macos/.build/Made.app`) built by `scripts/bundle-app.sh`.
+End-to-end and UI testing is organized into four validation layers and a Panel E2E suite under ADR-D10. The UI testing harness lives in `macos/UITests/` as the `MadeUITests` target in `Made.xcodeproj` and exercises the bundled application (`Made.app`).
 
 ### Viewport Validation Layers
 
@@ -88,12 +88,12 @@ make bundle
 # Run headless UI panel tests
 make test-ui
 # Or direct xcodebuild invocation:
-xcodebuild test -project macos/UITests/MadeUITests.xcodeproj -scheme MadeUITests -only-testing:MadeUITests/PanelUITests
+xcodebuild test -project Made.xcodeproj -scheme Made -only-testing:MadeUITests
 
 # Run Metal 4 viewport E2E tests
 make test-viewport
 # Or direct xcodebuild invocation:
-MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project macos/UITests/MadeUITests.xcodeproj -scheme MadeUITests -only-testing:MadeUITests/ViewportUITests
+MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project Made.xcodeproj -scheme Made -only-testing:MadeUITests/ViewportSelectionUITests
 ```
 
 ### Focus Capture and System Permissions

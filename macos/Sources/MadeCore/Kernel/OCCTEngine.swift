@@ -687,12 +687,12 @@ enum OCCTEngine {
             case .equalDistance:
                 builder.addEdge(edge, distance: distance)
             case .twoDistances:
-                guard let (f1, _) = edge.adjacentFaces(in: shape) else {
+                guard let f1 = edge.adjacentFaces(in: shape)?.first else {
                     throw KernelError(code: .geometryFailed, message: "Chamfer failed: edge has no adjacent face")
                 }
                 builder.addEdge(edge, face: f1, distance1: distance, distance2: distance2)
             case .distanceAngle:
-                guard let (f1, _) = edge.adjacentFaces(in: shape) else {
+                guard let f1 = edge.adjacentFaces(in: shape)?.first else {
                     throw KernelError(code: .geometryFailed, message: "Chamfer failed: edge has no adjacent face")
                 }
                 let angleRad = angle * .pi / 180.0

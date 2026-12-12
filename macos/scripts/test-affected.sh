@@ -181,7 +181,7 @@ if [ "$FULL_SUITE" -eq 0 ] && [ "${#CHANGED_FILES[@]}" -gt 0 ]; then
             go.mod|go.sum|Cargo.lock|*Package.resolved|*Package.swift|\
             tsconfig*.json|vitest.config.*|jest.config.*|playwright.config.*|\
             pyproject.toml|pytest.ini|conftest.py|build.rs|rust-toolchain*|\
-            *.xcodeproj/project.pbxproj|*.xctestplan|*.xcscheme|\
+            *.xcodeproj/project.pbxproj|*.xctestplan|*.xcscheme|project.yml|\
             macos/scripts/bundle-app.sh|macos/scripts/test-affected.sh|macos/Support/*|.githooks/*)
                 FULL_SUITE=1
                 FULL_REASON="fail-open infrastructure/dependency file ($file)"
@@ -219,7 +219,7 @@ elif [ "${#CHANGED_FILES[@]}" -gt 0 ]; then
             xst_args+=("-c" "$f")
         done
         xst_pkg_json=$("$xst_cmd" macos --json "${xst_args[@]}" 2>/dev/null | sed -n '/^\[/,$p' || true)
-        xst_ui_json=$("$xst_cmd" macos/UITests/MadeUITests.xcodeproj --json "${xst_args[@]}" 2>/dev/null | sed -n '/^\[/,$p' || true)
+        xst_ui_json=$("$xst_cmd" Made.xcodeproj --json "${xst_args[@]}" 2>/dev/null | sed -n '/^\[/,$p' || true)
         if [ -n "$xst_pkg_json" ]; then
             xst_targets=$(printf '%s\n' "$xst_pkg_json" | jq -r '.[].name' 2>/dev/null || true)
         fi

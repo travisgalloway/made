@@ -22,8 +22,8 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/nicklockwood/Euclid.git", from: "0.9.6"),
-        .package(url: "https://github.com/SecondMouseAU/OCCTSwift.git", from: "3.0.0")
+        .package(url: "https://github.com/nicklockwood/Euclid.git", from: "0.10.12"),
+        .package(url: "https://github.com/SecondMouseAU/OCCTSwift.git", from: "4.0.1")
     ],
     targets: [
         .target(

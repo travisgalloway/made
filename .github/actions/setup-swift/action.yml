@@ -77,7 +77,7 @@ runs:
           !macos/.build/Made.app
           !macos/.build/dist
           !macos/.build/out
-          !macos/.build/UITests
+          !macos/.build/Xcode
           !macos/.build/manifest.pif
           !macos/.build/viewport-pass
           macos/.build/out/CompilationCache.noindex
@@ -91,17 +91,17 @@ runs:
           !macos/.build/out/Intermediates.noindex/XCBuildData
           macos/.build/out/Intermediates.noindex/XCBuildData/build.db
           macos/.build/out/Intermediates.noindex/XCBuildData/PIFCache
-          macos/.build/UITests/CompilationCache.noindex
-          macos/.build/UITests/Index.noindex
-          macos/.build/UITests/ModuleCache.noindex
-          macos/.build/UITests/SDKExplicitPrecompiledModules
-          macos/.build/UITests/SDKStatCaches.noindex
-          macos/.build/UITests/Build/Products
-          macos/.build/UITests/Build/Intermediates.noindex/*
-          !macos/.build/UITests/Build/Intermediates.noindex/XCBuildData
-          macos/.build/UITests/Build/Intermediates.noindex/XCBuildData/build.db
-          macos/.build/UITests/Build/Intermediates.noindex/XCBuildData/PIFCache
-        key: spm-build-v10-${{ runner.os }}-${{ inputs.cache-scope }}-${{ steps.toolchain.outputs.xcode_build }}-${{ hashFiles('macos/Package.resolved') }}-${{ hashFiles('macos/Package.swift', 'macos/Sources/**', 'macos/Tests/**', 'macos/UITests/**') }}
+          macos/.build/Xcode/CompilationCache.noindex
+          macos/.build/Xcode/Index.noindex
+          macos/.build/Xcode/ModuleCache.noindex
+          macos/.build/Xcode/SDKExplicitPrecompiledModules
+          macos/.build/Xcode/SDKStatCaches.noindex
+          macos/.build/Xcode/Build/Products
+          macos/.build/Xcode/Build/Intermediates.noindex/*
+          !macos/.build/Xcode/Build/Intermediates.noindex/XCBuildData
+          macos/.build/Xcode/Build/Intermediates.noindex/XCBuildData/build.db
+          macos/.build/Xcode/Build/Intermediates.noindex/XCBuildData/PIFCache
+        key: spm-build-v10-${{ runner.os }}-${{ inputs.cache-scope }}-${{ steps.toolchain.outputs.xcode_build }}-${{ hashFiles('macos/Package.resolved') }}-${{ hashFiles('project.yml', 'macos/Package.swift', 'macos/Sources/**', 'macos/Tests/**', 'macos/UITests/**') }}
         restore-keys: |
           spm-build-v10-${{ runner.os }}-${{ inputs.cache-scope }}-${{ steps.toolchain.outputs.xcode_build }}-${{ hashFiles('macos/Package.resolved') }}-
           spm-build-v10-${{ runner.os }}-swift-${{ steps.toolchain.outputs.xcode_build }}-${{ hashFiles('macos/Package.resolved') }}-
@@ -116,8 +116,8 @@ runs:
         rm -rf \
           macos/.build/out/Intermediates.noindex/XCBuildData/*.xcbuilddata \
           macos/.build/out/Intermediates.noindex/XCBuildData/prior-build-descriptions.txt \
-          macos/.build/UITests/Build/Intermediates.noindex/XCBuildData/*.xcbuilddata \
-          macos/.build/UITests/Build/Intermediates.noindex/XCBuildData/prior-build-descriptions.txt \
+          macos/.build/Xcode/Build/Intermediates.noindex/XCBuildData/*.xcbuilddata \
+          macos/.build/Xcode/Build/Intermediates.noindex/XCBuildData/prior-build-descriptions.txt \
           macos/.build/manifest.pif
 
     - name: Cache CAE helper binaries

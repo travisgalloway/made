@@ -7,8 +7,8 @@ This document contains licensing notices, copyright statements, and source distr
 | Component | Version | License | SPDX Identifier | Copyright | Homepage |
 | --- | --- | --- | --- | --- | --- |
 | made | 0.1.0 | Mozilla Public License 2.0 | `MPL-2.0` | Copyright (C) 2026 Travis Galloway | https://github.com/travisgalloway/made |
-| Euclid | 0.9.6 | MIT License | `MIT` | Copyright (c) 2018 Nick Lockwood | https://github.com/nicklockwood/Euclid |
-| OCCTSwift | 3.0.0 | GNU Lesser General Public License v2.1 | `LGPL-2.1-only` | Copyright (c) 2024-2026 SecondMouseAU | https://github.com/SecondMouseAU/OCCTSwift |
+| Euclid | 0.10.12 | MIT License | `MIT` | Copyright (c) 2018 Nick Lockwood | https://github.com/nicklockwood/Euclid |
+| OCCTSwift | 4.0.1 | GNU Lesser General Public License v2.1 | `LGPL-2.1-only` | Copyright (c) 2024-2026 SecondMouseAU | https://github.com/SecondMouseAU/OCCTSwift |
 | CalculiX (ccx) | 2.21 | GNU General Public License v2.0 or later | `GPL-2.0-or-later` | Copyright (C) 1998-2023 Guido Dhondt | https://github.com/Dhondtguido/CalculiX |
 | Gmsh | 4.13.1 | GNU General Public License v2.0 or later | `GPL-2.0-or-later` | Copyright (C) 1997-2024 Christophe Geuzaine and Jean-Francois Remacle | https://gmsh.info |
 
@@ -23,7 +23,7 @@ In accordance with Section 3(b) of the GNU General Public License version 2.0 an
 Corresponding source code is publicly accessible at the following repository locations:
 - CalculiX (`ccx` 2.21): https://github.com/Dhondtguido/CalculiX
 - Gmsh (4.13.1): https://gitlab.onelab.info/gmsh/gmsh
-- OCCTSwift (3.0.0): https://github.com/SecondMouseAU/OCCTSwift
+- OCCTSwift (4.0.1): https://github.com/SecondMouseAU/OCCTSwift
 - Made: https://github.com/travisgalloway/made
 
 Instructions for compiling, verifying, and replacing these components are documented in the build guide:

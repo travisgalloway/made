@@ -26,7 +26,7 @@ import Testing
 
         let euclidEntry = try #require(catalog.entries.first { $0.id == "euclid" })
         #expect(euclidEntry.name == "Euclid")
-        #expect(euclidEntry.version == "0.9.6")
+        #expect(euclidEntry.version == "0.10.12")
         #expect(euclidEntry.spdxIdentifier == "MIT")
         #expect(euclidEntry.copyright.contains("Nick Lockwood"))
         #expect(euclidEntry.kind == .package)
@@ -60,13 +60,13 @@ import Testing
         var declared = Self.extractPackageDependencies(
             from: """
             dependencies: [
-                .package(url: "https://github.com/nicklockwood/Euclid.git", from: "0.9.6"),
+                .package(url: "https://github.com/nicklockwood/Euclid.git", from: "0.10.12"),
                 .package(url: "https://github.com/SecondMouseAU/OCCTSwift.git", from: "0.14.0")
             ]
             """
         )
         #expect(declared.count == 2)
-        let errors = Self.verifyDependencies(declared: declared, resolvedPins: ["euclid": "0.9.6", "occtswift": "0.14.0"], in: catalog)
+        let errors = Self.verifyDependencies(declared: declared, resolvedPins: ["euclid": "0.10.12", "occtswift": "0.14.0"], in: catalog)
         #expect(errors.count == 1)
         #expect(errors[0].contains("occtswift"))
 
@@ -118,7 +118,7 @@ import Testing
         #expect(catalog.entries(matching: "Euclid").map(\.id) == ["euclid"])
         #expect(catalog.entries(matching: "MPL-2.0").map(\.id) == ["made"])
         #expect(catalog.entries(matching: "Lockwood").map(\.id) == ["euclid"])
-        #expect(catalog.entries(matching: "0.9.6").map(\.id) == ["euclid"])
+        #expect(catalog.entries(matching: "0.10.12").map(\.id) == ["euclid"])
         #expect(catalog.entries(matching: "nonexistent-pkg-xyz").isEmpty)
     }
 

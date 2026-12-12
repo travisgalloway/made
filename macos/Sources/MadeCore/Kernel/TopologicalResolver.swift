@@ -162,9 +162,11 @@ public enum TopologicalResolver {
             if let (expectedN1, expectedN2) = boxEdgeNormals[label] {
                 candidates = edges.filter { edge in
                     guard edge.isLine else { return false }
-                    guard let (f1, f2Opt) = edge.adjacentFaces(in: shape), let f2 = f2Opt else {
+                    guard let adjacent = edge.adjacentFaces(in: shape), adjacent.count >= 2 else {
                         return false
                     }
+                    let f1 = adjacent[0]
+                    let f2 = adjacent[1]
                     guard let n1 = f1.normal, let n2 = f2.normal else { return false }
                     return (matchesNormal(n1, expectedN1) && matchesNormal(n2, expectedN2))
                         || (matchesNormal(n1, expectedN2) && matchesNormal(n2, expectedN1))
@@ -174,20 +176,16 @@ public enum TopologicalResolver {
                 case "edge:top":
                     candidates = edges.filter { edge in
                         guard edge.isCircle else { return false }
-                        guard let (f1, f2Opt) = edge.adjacentFaces(in: shape) else { return false }
-                        let n1IsTop = matchesNormal(f1.normal, SIMD3(0, 0, 1))
-                        let n2IsTop = f2Opt?.normal.map { matchesNormal($0, SIMD3(0, 0, 1)) } ?? false
-                        if n1IsTop || n2IsTop { return true }
+                        guard let adjacent = edge.adjacentFaces(in: shape), !adjacent.isEmpty else { return false }
+                        if adjacent.contains(where: { matchesNormal($0.normal, SIMD3(0, 0, 1)) }) { return true }
                         let ep = edge.endpoints
                         return ep.start.z > 0 && ep.end.z > 0
                     }
                 case "edge:bottom":
                     candidates = edges.filter { edge in
                         guard edge.isCircle else { return false }
-                        guard let (f1, f2Opt) = edge.adjacentFaces(in: shape) else { return false }
-                        let n1IsBottom = matchesNormal(f1.normal, SIMD3(0, 0, -1))
-                        let n2IsBottom = f2Opt?.normal.map { matchesNormal($0, SIMD3(0, 0, -1)) } ?? false
-                        if n1IsBottom || n2IsBottom { return true }
+                        guard let adjacent = edge.adjacentFaces(in: shape), !adjacent.isEmpty else { return false }
+                        if adjacent.contains(where: { matchesNormal($0.normal, SIMD3(0, 0, -1)) }) { return true }
                         let ep = edge.endpoints
                         return ep.start.z < 0 && ep.end.z < 0
                     }

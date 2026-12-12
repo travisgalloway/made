@@ -1,0 +1,169 @@
+name: Made
+options:
+  bundleIdPrefix: com.made
+  createIntermediateGroups: true
+  defaultConfig: Debug
+  deploymentTarget:
+    macOS: "26.0"
+  postGenCommand: |
+    perl -pi -e 's/lastKnownFileType = folder; name = made\.icon;/lastKnownFileType = folder.iconcomposer.icon; name = made.icon;/g' Made.xcodeproj/project.pbxproj
+    grep -q 'lastKnownFileType = folder\.iconcomposer\.icon; name = made\.icon;' Made.xcodeproj/project.pbxproj
+
+packages:
+  MadeNative:
+    path: macos
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_PREVIEWS: "YES"
+    ENABLE_ENHANCED_SECURITY: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+    STRING_CATALOG_GENERATE_SYMBOLS: "YES"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: "YES"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Debug:
+      CODE_SIGN_STYLE: Manual
+      CODE_SIGN_IDENTITY: "-"
+      CODE_SIGNING_REQUIRED: "NO"
+      AD_HOC_CODE_SIGNING_ALLOWED: "YES"
+      ENABLE_ENHANCED_SECURITY: "NO"
+    Release:
+      CODE_SIGN_STYLE: Automatic
+      ENABLE_ENHANCED_SECURITY: "YES"
+      ENABLE_HARDENED_RUNTIME[sdk=macosx*]: "YES"
+
+targets:
+  MadeKernelService:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: macos/Sources/MadeKernelService
+    dependencies:
+      - package: MadeNative
+        product: MadeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.made.app.kernel
+        PRODUCT_NAME: MadeKernelService
+        INFOPLIST_FILE: macos/Support/MadeKernelService-Info.plist
+        CODE_SIGN_ENTITLEMENTS: macos/Support/MadeKernelService.entitlements
+        ENABLE_HARDENED_RUNTIME: "YES"
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: "NO"
+          AD_HOC_CODE_SIGNING_ALLOWED: "YES"
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          ENABLE_HARDENED_RUNTIME: "YES"
+
+  Made:
+    type: application
+    platform: macOS
+    sources:
+      - path: macos/Sources/MadeApp
+      - path: img/made.icon
+        type: folder
+      - path: macos/Sources/MadeCore/Scripting/ScriptingResources/made.d.ts
+        buildPhase: resources
+      - path: macos/Support/THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    dependencies:
+      - package: MadeNative
+        product: MadeCore
+      - target: MadeKernelService
+        embed: true
+    postBuildScripts:
+      - name: Copy CAE Helpers
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          HELPERS_SRC="${SRCROOT}/macos/Support/Helpers"
+          HELPERS_DST="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Helpers"
+          mkdir -p "$HELPERS_DST"
+          if [ -d "$HELPERS_SRC" ]; then
+            for helper in "$HELPERS_SRC"/*; do
+              if [ -f "$helper" ]; then
+                cp -f "$helper" "$HELPERS_DST/"
+                chmod +x "$HELPERS_DST/$(basename "$helper")"
+                if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-NO}" = "YES" ]; then
+                  codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY}" --options runtime "$HELPERS_DST/$(basename "$helper")"
+                fi
+              fi
+            done
+          fi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.made.app
+        PRODUCT_NAME: Made
+        PRODUCT_MODULE_NAME: MadeApp
+        INFOPLIST_FILE: macos/Support/MadeApp-Info.plist
+        CODE_SIGN_ENTITLEMENTS: macos/Support/MadeApp.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: made
+        ENABLE_HARDENED_RUNTIME: "YES"
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: "NO"
+          AD_HOC_CODE_SIGNING_ALLOWED: "YES"
+          ENABLE_ENHANCED_SECURITY: "NO"
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          ENABLE_ENHANCED_SECURITY: "YES"
+          ENABLE_HARDENED_RUNTIME: "YES"
+    scheme:
+      testTargets:
+        - MadeAppTests
+        - MadeUITests
+
+  MadeAppTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: macos/Tests/MadeAppTests
+    dependencies:
+      - target: Made
+        embed: false
+      - package: MadeNative
+        product: MadeCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_NAME: MadeAppTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Made.app/Contents/MacOS/Made"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: "NO"
+          AD_HOC_CODE_SIGNING_ALLOWED: "YES"
+
+  MadeUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: macos/UITests
+    dependencies:
+      - target: Made
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_NAME: MadeUITests
+        TEST_TARGET_NAME: Made
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: "NO"
+          AD_HOC_CODE_SIGNING_ALLOWED: "YES"
+    scheme:
+      testTargets:
+        - MadeUITests
