@@ -66,16 +66,16 @@ package:
 
 test-ui:
 ifdef FILTER
-	xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) $(if $(findstring MadeUITests/,$(FILTER)),-only-testing:$(FILTER),-only-testing:MadeUITests/$(FILTER))
+	xcodebuild test -project $(XCODE_PROJECT) -scheme MadeUITests -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) $(if $(findstring MadeUITests/,$(FILTER)),-only-testing:$(FILTER),-only-testing:MadeUITests/$(FILTER))
 else
-	xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) -only-testing:MadeUITests
+	xcodebuild test -project $(XCODE_PROJECT) -scheme MadeUITests -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) -only-testing:MadeUITests
 endif
 
 test-viewport:
 ifdef FILTER
-	MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) $(if $(findstring MadeUITests/,$(FILTER)),-only-testing:$(FILTER),-only-testing:MadeUITests/$(FILTER))
+	MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project $(XCODE_PROJECT) -scheme MadeUITests -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) $(if $(findstring MadeUITests/,$(FILTER)),-only-testing:$(FILTER),-only-testing:MadeUITests/$(FILTER))
 else
-	MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project $(XCODE_PROJECT) -scheme $(XCODE_SCHEME) -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) -only-testing:MadeUITests/ViewportSelectionUITests
+	MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project $(XCODE_PROJECT) -scheme MadeUITests -destination "platform=macOS" -derivedDataPath $(XCODE_DERIVED_DATA) -clonedSourcePackagesDirPath $(XCODE_PACKAGES_DIR) -only-testing:MadeUITests/ViewportSelectionUITests
 endif
 	mkdir -p $(PKG_PATH)/.build/viewport-pass
 	touch $(PKG_PATH)/.build/viewport-pass/$$(git rev-parse HEAD^{tree})
