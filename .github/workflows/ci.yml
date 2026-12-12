@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'macos/**'
+      - 'project.yml'
+      - 'Made.xcodeproj/**'
       - '.github/workflows/**'
       - '.github/actions/**'
       - '.githooks/**'
@@ -16,6 +18,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'macos/**'
+      - 'project.yml'
+      - 'Made.xcodeproj/**'
       - '.github/workflows/**'
       - '.github/actions/**'
       - '.githooks/**'

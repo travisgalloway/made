@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  `made` (macOS-native Aided Design and Engineering) is a native Swift 6.2 CAD application targeting macOS 26 on Apple silicon (with `MadeCore` structured for future iOS/iPadOS support).
+  - **MVP Scope:** Completion of all capabilities defined in the MIT RES.16-002 CAD/CAE curriculum (`docs/roadmap/curriculum.md` — Vertical Slice 0 Brick Milestone + Epics 1–8 + Curriculum Benchmark Test Suite), grounded in Apple HIG (Apple Icon Composer / Pixelmator Pro) and fully executable by both humans and agents (`.made` / `.part.ts` + MCP `CADTools.swift`).
+  - Core library (`MadeCore`, `macos/Package.swift`): Metal 4 renderer, right-handed Z-up coordinate system (`Viewport/Orientation.swift`), Tier 1 Euclid CSG preview engine, Tier 2 OCCTSwift B-Rep/STEP kernel, `@Observable DocumentModel`, CAE simulation solvers, and embedded MCP stdio/loopback server.
+  - Application & XPC project (`Made.xcodeproj`, generated from `project.yml` via XcodeGen): builds `Made.app`, embeds `MadeKernelService.xpc` (`Contents/XPCServices`), compiles `img/made.icon` (Icon Composer), and hosts `MadeAppTests` and `MadeUITests`.
+  - Nine permanent architectural invariants live in `docs/architecture/invariants.md` (never renumber): (1) kernel off main thread, (2) on-demand rendering (`isPaused = true`), (3) imperative viewport (no meshes/per-frame state in `@State`), (4) kernel behind `KernelClientProtocol`/`KernelResult` (never throw across boundary), (5) direct Metal 4 pipeline, (6) shared-memory mesh crossing (`xpc_shmem` -> `.storageModeShared`), (7) Swift 6 strict concurrency + 60 ms debounce, (8) navigation and editing never share a gesture, (9) precision via snapping and typed values.
+
+rules:
+  proposal:
+    - "State which of the nine architectural invariants (`docs/architecture/invariants.md`) the change touches and confirm none are violated."
+    - "Explicitly state what is out of scope."
+  design:
+    - "Lock down `KernelRequest`/`KernelResult` wire contracts (`macos/Sources/MadeCore/Kernel/Types.swift`) and `@Observable` model state/actions before specifying SwiftUI view layouts."
+    - "Enforce strict View / ViewModel separation: do not `import SwiftUI` inside `MadeCore` models or state stores; keep viewport state imperative."
+    - "Follow macOS HIG and `docs/design-system/` tokens: prefer native `NavigationSplitView`, system materials, native `.toolbar`, and standard menu commands."
+    - "Maintain right-handed Z-up coordinates (`Orientation.worldUp`, `groundNormal`, `defaultViewDirection`)."
+  tasks:
+    - "Order tasks as vertical slices: 1) Core/Kernel (`MadeCore` + Swift Testing unit tests), 2) App State & UI (`MadeApp` + `MadeAppTests`), 3) Verification (`make test-affected`, `make build`, and `make test-viewport` / `RenderPreview` when UI or viewport paths change)."
+    - "Every task must name concrete verification commands and affected files."
+    - "Update `docs/feature-matrix.md`, `docs/test-plan.md`, and `AGENTS.md` in the same change when capabilities or build tooling change."

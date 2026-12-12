@@ -51,7 +51,7 @@ public enum HLREngine {
         var collectedEdges: [HLREdge] = []
 
         for category in activeCategories {
-            guard let categoryShape = shape.hlrEdges(direction: dir, category: category.occtCategory) else {
+            guard let categoryShape = shape.hlrEdges(direction: dir, category: category.occtCategory, nbIso: 0) else {
                 continue
             }
             let polylines = categoryShape.allEdgePolylines(deflection: deflection)
@@ -63,7 +63,8 @@ public enum HLREngine {
                     direction: dir,
                     edgeType: category.occtEdgeType,
                     visible: category.isVisible,
-                    in3d: true
+                    in3d: true,
+                    nbIso: 0
                 ) {
                     polylines3D = shape3D.allEdgePolylines(deflection: deflection)
                 }

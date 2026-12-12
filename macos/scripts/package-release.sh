@@ -76,10 +76,6 @@ if [ "$notarize" = true ] && [ "$identity" = "-" ]; then
     exit 1
 fi
 
-echo "package-release: building targets..."
-swift build --package-path "$pkg_dir" --build-system swiftbuild
-bin_dir=$(swift build --package-path "$pkg_dir" --build-system swiftbuild --show-bin-path)
-
 if [ ! -x "$pkg_dir/Support/Helpers/ccx" ] || [ ! -x "$pkg_dir/Support/Helpers/gmsh" ] || [ -f "$pkg_dir/Support/Helpers/.stub" ] || [ ! -f "$pkg_dir/Support/Helpers/.verified" ]; then
     echo "package-release: helper binaries missing or unverified in Support/Helpers, invoking fetch-helpers.sh..."
     "$pkg_dir/scripts/fetch-helpers.sh"
@@ -87,8 +83,8 @@ fi
 
 app="$pkg_dir/.build/Made.app"
 
-echo "package-release: assembling app bundle (version $version, build $build_number, identity $identity)..."
-VERSION="$version" BUILD_NUMBER="$build_number" SIGNING_IDENTITY="$identity" "$pkg_dir/scripts/bundle-app.sh"
+echo "package-release: building and signing app bundle via Made.xcodeproj (version $version, build $build_number, identity $identity)..."
+CONFIGURATION=Release VERSION="$version" BUILD_NUMBER="$build_number" SIGNING_IDENTITY="$identity" "$pkg_dir/scripts/bundle-app.sh"
 
 mkdir -p "$output_dir"
 dmg_name="Made-$version.dmg"

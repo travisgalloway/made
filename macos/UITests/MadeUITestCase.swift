@@ -23,23 +23,6 @@ class MadeUITestCase: XCTestCase {
     }
 
     func launchApp(extraArguments: [String] = []) -> XCUIApplication {
-        let appURL: URL
-        if let envPath = ProcessInfo.processInfo.environment["MADE_APP_PATH"], !envPath.isEmpty {
-            appURL = URL(fileURLWithPath: envPath, isDirectory: true)
-        } else {
-            let thisFile = URL(fileURLWithPath: #filePath)
-            // #filePath is macos/UITests/MadeUITestCase.swift -> deletingLastPathComponent gives macos/UITests -> deletingLastPathComponent gives macos
-            let macosDir = thisFile.deletingLastPathComponent().deletingLastPathComponent()
-            appURL = macosDir
-                .appendingPathComponent(".build", isDirectory: true)
-                .appendingPathComponent("Made.app", isDirectory: true)
-        }
-
-        guard FileManager.default.fileExists(atPath: appURL.path) else {
-            XCTFail("Made.app not found at \(appURL.path). Run 'make bundle' first.")
-            return XCUIApplication()
-        }
-
         let savedStateURL = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Saved Application State/com.made.app.savedState", isDirectory: true)
         try? FileManager.default.removeItem(at: savedStateURL)
@@ -49,7 +32,29 @@ class MadeUITestCase: XCTestCase {
         try? FileManager.default.createDirectory(at: recoveryURL, withIntermediateDirectories: true)
         self.temporaryRecoveryURL = recoveryURL
 
-        let app = XCUIApplication(url: appURL)
+        let app: XCUIApplication
+        if let envPath = ProcessInfo.processInfo.environment["MADE_APP_PATH"], !envPath.isEmpty {
+            let appURL = URL(fileURLWithPath: envPath, isDirectory: true)
+            guard FileManager.default.fileExists(atPath: appURL.path) else {
+                XCTFail("Made.app not found at \(appURL.path).")
+                return XCUIApplication()
+            }
+            app = XCUIApplication(url: appURL)
+        } else {
+            let thisFile = URL(fileURLWithPath: #filePath)
+            // #filePath is macos/UITests/MadeUITestCase.swift -> deletingLastPathComponent gives macos/UITests -> deletingLastPathComponent gives macos
+            let macosDir = thisFile.deletingLastPathComponent().deletingLastPathComponent()
+            let bundledAppURL = macosDir
+                .appendingPathComponent(".build", isDirectory: true)
+                .appendingPathComponent("Made.app", isDirectory: true)
+            if FileManager.default.fileExists(atPath: bundledAppURL.path) {
+                app = XCUIApplication(url: bundledAppURL)
+            } else {
+                // Launched directly from Made.xcodeproj where TEST_TARGET_NAME = Made.
+                app = XCUIApplication()
+            }
+        }
+
         self.app = app
         app.launchArguments = ["--ui-testing"] + extraArguments
         app.launchEnvironment["MADE_RECOVERY_DIR"] = recoveryURL.path

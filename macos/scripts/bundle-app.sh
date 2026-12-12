@@ -1,66 +1,68 @@
 #!/usr/bin/env bash
-# Assembles macos/.build/Made.app from the Swift Build products, with the kernel XPC service inside it.
-# XPC services launch only from an app bundle's Contents/XPCServices, so `swift run` cannot start one.
+# Builds macos/.build/Made.app via Made.xcodeproj (with embedded MadeKernelService.xpc and Helpers)
+# and applies inside-out code signing for distribution or local execution.
 set -euo pipefail
 
 pkg_dir=$(cd "$(dirname "$0")/.." && pwd)
-bin_dir=$(swift build --package-path "$pkg_dir" --build-system swiftbuild --show-bin-path)
+repo_root=$(cd "$pkg_dir/.." && pwd)
+project="$repo_root/Made.xcodeproj"
+derived_data="$pkg_dir/.build/Xcode"
+packages_dir="$pkg_dir/.build"
+configuration="${CONFIGURATION:-Debug}"
 app="$pkg_dir/.build/Made.app"
 service="$app/Contents/XPCServices/MadeKernelService.xpc"
-# Bundle.module looks in Bundle.main.resourceURL first, so the resource bundle goes in Contents/Resources.
-resources="MadeNative_MadeCore.bundle"
-# The Icon Composer source; actool compiles it to Assets.car (macOS 26 glass icon) and made.icns (earlier systems).
-icon="$pkg_dir/../img/made.icon"
 
 VERSION="${VERSION:-0.1.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 SIGNING_IDENTITY="${SIGNING_IDENTITY:--}"
 
-for product in MadeApp MadeKernelService "$resources"; do
-    if [ ! -e "$bin_dir/$product" ]; then
-        echo "bundle-app: $bin_dir/$product is missing; run 'make build' first" >&2
-        exit 1
-    fi
-done
-
-rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$service/Contents/MacOS" "$app/Contents/Helpers"
-
-cp "$pkg_dir/Support/MadeApp-Info.plist" "$app/Contents/Info.plist"
-cp "$bin_dir/MadeApp" "$app/Contents/MacOS/MadeApp"
-cp -R "$bin_dir/$resources" "$app/Contents/Resources/$resources"
-cp "$pkg_dir/Sources/MadeCore/Scripting/ScriptingResources/made.d.ts" "$app/Contents/Resources/made.d.ts"
-
-if [ -d "$pkg_dir/Support/Helpers" ]; then
-    for helper in "$pkg_dir/Support/Helpers"/*; do
-        if [ -f "$helper" ]; then
-            cp "$helper" "$app/Contents/Helpers/"
-            chmod +x "$app/Contents/Helpers/$(basename "$helper")"
-        fi
-    done
-fi
-
-if [ -f "$pkg_dir/Support/THIRD_PARTY_NOTICES.md" ]; then
-    cp "$pkg_dir/Support/THIRD_PARTY_NOTICES.md" "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
-fi
-
-# actool can exit 0 without writing anything, so success is both outputs existing.
-actool_log=$(xcrun actool "$icon" --compile "$app/Contents/Resources" --platform macosx \
-    --minimum-deployment-target 26.0 --app-icon made --output-partial-info-plist /dev/null \
-    --output-format human-readable-text 2>&1) || true
-if [ ! -f "$app/Contents/Resources/Assets.car" ] || [ ! -f "$app/Contents/Resources/made.icns" ]; then
-    echo "bundle-app: actool could not compile $icon (it needs Xcode 26 or later and an existing .icon file):" >&2
-    echo "$actool_log" >&2
+if [ ! -d "$project" ]; then
+    echo "bundle-app: $project is missing; run 'make xcode' first" >&2
     exit 1
 fi
-cp "$pkg_dir/Support/MadeKernelService-Info.plist" "$service/Contents/Info.plist"
-cp "$bin_dir/MadeKernelService" "$service/Contents/MacOS/MadeKernelService"
 
-# Stamp version and build number into Info.plist files
-plutil -replace CFBundleShortVersionString -string "$VERSION" "$app/Contents/Info.plist"
-plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$app/Contents/Info.plist"
-plutil -replace CFBundleShortVersionString -string "$VERSION" "$service/Contents/Info.plist"
-plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$service/Contents/Info.plist"
+xcode_args=(
+    -project "$project"
+    -scheme Made
+    -destination "platform=macOS"
+    -configuration "$configuration"
+    -derivedDataPath "$derived_data"
+    -clonedSourcePackagesDirPath "$packages_dir"
+    "MARKETING_VERSION=$VERSION"
+    "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+)
+
+if [ "$SIGNING_IDENTITY" = "-" ]; then
+    xcode_args+=(
+        CODE_SIGN_STYLE=Manual
+        CODE_SIGN_IDENTITY=-
+        CODE_SIGNING_REQUIRED=NO
+        AD_HOC_CODE_SIGNING_ALLOWED=YES
+    )
+else
+    xcode_args+=(
+        CODE_SIGN_STYLE=Manual
+        "CODE_SIGN_IDENTITY=$SIGNING_IDENTITY"
+    )
+fi
+
+xcodebuild "${xcode_args[@]}" build
+
+built_app="$derived_data/Build/Products/$configuration/Made.app"
+if [ ! -d "$built_app" ]; then
+    echo "bundle-app: expected built app at $built_app" >&2
+    exit 1
+fi
+
+rm -rf "$app"
+mkdir -p "$(dirname "$app")"
+ditto "$built_app" "$app"
+
+# Ensure Contents/Helpers and THIRD_PARTY_NOTICES.md are present in the copied bundle
+mkdir -p "$app/Contents/Helpers"
+if [ -f "$pkg_dir/Support/THIRD_PARTY_NOTICES.md" ] && [ ! -f "$app/Contents/Resources/THIRD_PARTY_NOTICES.md" ]; then
+    cp "$pkg_dir/Support/THIRD_PARTY_NOTICES.md" "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
+fi
 
 # Sign inside-out: helper binaries first, then the embedded XPC service, then the enclosing app bundle
 sign_args=(--force --sign "$SIGNING_IDENTITY" --options runtime)
@@ -83,5 +85,4 @@ codesign --verify --strict "$service"
 codesign "${sign_args[@]}" --entitlements "$pkg_dir/Support/MadeApp.entitlements" "$app"
 codesign --verify --deep --strict "$app"
 
-echo "bundle-app: built and signed $app (version $VERSION, build $BUILD_NUMBER, identity $SIGNING_IDENTITY)"
-
+echo "bundle-app: built and signed $app (config $configuration, version $VERSION, build $BUILD_NUMBER, identity $SIGNING_IDENTITY)"

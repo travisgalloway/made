@@ -1,10 +1,11 @@
 # Feature matrix
 
-Date: 2026-11-09
-Scope: macos/ (Swift 6 package, targets MadeCore, MadeApp, and MadeKernelService)
-Audit run: 20261109-140405
+Date: 2026-12-11
+Scope: macos/ (Swift 6 package MadeCore) + Made.xcodeproj (project.yml: Made, MadeKernelService, MadeAppTests, MadeUITests)
+Audit run: 20261211-085014
+Curriculum tracker: [docs/roadmap/curriculum.md](roadmap/curriculum.md) (MIT RES.16-002 Epics 1–8, Brick Vertical Slice MVP, Apple HIG & Agent/MCP Parity)
 
-Table 1 lists 282 capabilities with their implementation status. The matrix shows 244 Shipped, 20 In progress, 13 Planned, and 5 Deprecated rows.
+Table 1 lists 282 capabilities with their implementation status. Following the 2026-12-11 multi-lens audit (5 overclaim corrections: VIEW-2, DOC-41, AGENT-34, SIM-1, DOC-45), the matrix shows 239 Shipped, 25 In progress, 13 Planned, and 5 Deprecated rows.
 
 Cell values are done, none, or n/a. A cell reads n/a where the layer does not apply to the capability.
 
@@ -17,7 +18,7 @@ Cell values are done, none, or n/a. A cell reads n/a where the layer does not ap
 - Issue holds the GitHub issue number that tracks the capability. A blank cell has no tracking issue.
 - KERN-9 is Shipped. The conflation race (finding DSN-efe60d18) was fixed under #90.
 - VIEW-1 is Shipped. Metal unavailable state handling (finding UX-661e2517) was fixed under #108.
-- VIEW-2 is Shipped. iPadOS viewport representable parity with multi-touch camera navigation, Apple Pencil precision channel, palm rejection, hover preselection, and Scribble numeric entry was implemented under #84.
+- VIEW-2 is In progress (corrected 2026-12-11, REQ-966a86d7): `MadeApp` has 5 unguarded `import AppKit` files and 20+ `NSOpenPanel`/`NSSavePanel` calls, so `project.yml` targets macOS only until universal `[macOS, iOS]` decoupling lands.
 - VIEW-28 is Shipped. Antialiased B-rep boundary edge rendering with quad ribbons and GPU-evaluated dynamic silhouettes on curved surfaces with a viewport edge visibility toggle was implemented under #382 (BL-VPT-04).
 - VIEW-29 is Shipped. Five viewport display modes (Shaded with Edges, Shaded, Wireframe, Hidden Line Removed, Hidden Lines Visible) across core render types, Metal shaders and depth states, WorkspaceModel state and UserDefaults persistence (`com.made.display.mode`), and UI controls (ViewportCanvasView, MadeCommands, SettingsView) were implemented under #383 (BL-VPT-05).
 - VIEW-30 is Shipped. Spatial indexing for picking, snapping, camera framing, interference detection, and geometric measurement via hierarchical AABB BVH trees (TriangleBVH, EdgeBVH, VertexBVH, BodySpatialIndex) with zero-rebuild transform persistence, sub-2ms 1M-triangle candidate search, and strict Swift 6 Sendable concurrency was implemented under #396 (BL-VPT-23).
@@ -46,11 +47,11 @@ Cell values are done, none, or n/a. A cell reads n/a where the layer does not ap
 - DOC-1, DOC-2, DOC-5, and DOC-7 are Shipped with full parametric primitive solid support (Box, Cylinder, Sphere, Cone, Torus, and Wedge) delivered under #314 (BL-PRT-24).
 - DOC-1 is Shipped. Feature reordering with topological dependency validation, error alerting, symmetric undo/redo, and kernel regeneration was implemented under #236 (BL-FND-07).
 - DOC-10 is Shipped. Canonical typed reference selection (`selection: Set<Reference>`) with automatic pruning across timeline regeneration, rollback, suppression, and deletion, bridged single-solid accessors, and package persistence was implemented under #336 (BL-SEL-03); Shift/Command-click viewport and Navigator multi-selection extension with simultaneous multi-object outline rendering and Inspector multi-selection presentation was implemented under #552.
-- DOC-41 is Shipped. Hollowing solid bodies to uniform wall thickness with optional removed open faces and per-face thickness overrides across kernel, scene document model, command session, viewport preview, inspector UI, navigator sidebar, and predictive commands was implemented under #295 (BL-PRT-08).
+- DOC-41 is In progress (corrected 2026-12-11, REQ-bc8f5fe9 / CLS-A-08): uniform wall thickness shell with open face removal is shipped (#295), but `CommandSession` hardcodes `perFaceOverrides: [:]` with no UI editor.
 - DOC-42 is Shipped. Placing simple, counterbore, countersink, and tapped holes on planar solid faces at sketch points or face centers using standard lookup tables (ISO metric, UNC, UNF) or custom dimensions with thread metadata preservation, live viewport preview, single-step undo/redo, Solid > Hole… command session, and Inspector panel editing was implemented under #297 (BL-PRT-10).
 - DOC-43 is Shipped. Repeating solid bodies along linear directions or circular axes with count, spacing, or angular span, instance skipping via index sets, live viewport preview, single-step undo/redo, timeline error cascading, Solid > Linear Pattern… and Circular Pattern… command sessions, and Inspector panel editing was implemented under #299 (BL-PRT-12).
 - DOC-44 is Shipped. Reflecting solid bodies and features across datum planes, planar faces, or coordinate planes with configurable source retention, live viewport preview, single-step undo/redo, timeline error cascading, Solid > Mirror… command session, and Inspector panel editing was implemented under #302 (BL-PRT-14).
-- DOC-45 is Shipped. Body-level operations (combine union, subtract, intersect; move body; copy body; delete body) recorded as discrete timeline features with single-step undo/redo, non-colliding copy naming, missing reference error cascading, and timeline rollback restoration were implemented under #307 (BL-PRT-18).
+- DOC-45 is In progress (corrected 2026-12-11, REQ-ab97c1ec / CLS-A-07): combine and copy body are wired, but `moveBody` and `deleteBody` lack menu/CommandSession UI triggers.
 - DOC-46 is Shipped. Reopening existing solid features (box, cylinder, sphere, cone, torus, wedge) in a property panel from Navigator double-click and context menu with live viewport preview, single-step undo on commit, complete restoration on cancel or escape, downstream feature failure detection, and kernel restart preview regeneration was implemented under #316 (BL-PRT-25).
 - KERN-19 is In progress. STEP import (#82), STEP export (#38), persistent topological naming and deterministic sub-element identification (#152, ADR-D3), B-Rep tessellation with tolerance control (#201), 2D sketch constraint solving with live inference (#37, ADR-D4), per-entity degrees of freedom analysis (#196, BL-CON-05), over-constraint and conflict diagnosis with driven conversion (#197, BL-CON-06), interactive minimal-movement drag solving with coalesced undo (#198, BL-CON-07), 2D constraint solver regression corpus (#200, BL-CON-09), solid edge chamfers (#294, BL-PRT-07), solid shells (#295, BL-PRT-08), solid hole wizard features (#297, BL-PRT-10), linear and circular feature patterns (#299, BL-PRT-12), mirror features and bodies (#302, BL-PRT-14), and CAE solver and mesher binary bundling (#413, ADR-D5) are delivered. IGES (#404) and draft features (#296) are not delivered, so the row stays In progress.
 - WORKSPACE-1 is Shipped. The unified multi-pane workspace layout (#118) shipped the toolbar, Navigator, viewport header, Inspector, and console drawer. The Navigator has a Scene tab, and the Inspector features multi-tab inspection with Properties and Document settings tabs (#238, BL-FND-11).

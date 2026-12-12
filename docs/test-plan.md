@@ -1,10 +1,11 @@
 # Test plan
 
-Date: 2026-11-09
-Scope: macos/ (Swift package, test targets MadeCoreTests and MadeAppTests)
-Audit run: 20261109-140405
+Date: 2026-12-11
+Scope: macos/ (Swift package MadeCore, test targets MadeCoreTests and MadeAppTests) + Made.xcodeproj (MadeUITests)
+Audit run: 20261211-085014
+Curriculum benchmarks: [docs/roadmap/curriculum.md](roadmap/curriculum.md#curriculum-benchmark-test-suite-e2e-acceptance-models) (Brick MVP + MIT RES.16-002 E2E models via `.made`/`.part.ts` and MCP)
 
-The plan covers 282 capabilities. Package.swift declares two test targets, MadeCoreTests (line 51) and MadeAppTests (line 56), plus the Xcode UI test bundle in `macos/UITests/MadeUITests.xcodeproj`. MadeCoreTests holds 151 Swift files, one of which (KernelTestSupport.swift) is a shared support file. MadeAppTests holds 44 Swift files, and MadeUITests holds 3 Swift files (198 test files total). Every file except StdioProcessTests.swift imports MadeCore or MadeApp, and StdioProcessTests.swift launches the built executable instead. The audit did not run `swift test`, so pass and fail status is unobserved.
+The plan covers 282 capabilities. Package.swift declares two test targets, MadeCoreTests (line 51) and MadeAppTests (line 56), plus the `MadeUITests` target in `Made.xcodeproj`. MadeCoreTests holds 151 Swift files, one of which (KernelTestSupport.swift) is a shared support file. MadeAppTests holds 44 Swift files, and MadeUITests holds 3 Swift files (198 test files total). Every file except StdioProcessTests.swift imports MadeCore or MadeApp, and StdioProcessTests.swift launches the built executable instead. The audit did not run `swift test`, so pass and fail status is unobserved.
 
 Of the 282 capabilities, 254 have at least one unit or integration reference. The other 28 have none. Seventeen of those are removed or claimed-only rows (UI-1, UI-11, UI-12, UI-13, UI-18, VIEW-17, UI-23, AGENT-26, BL-SEL-10, BL-SEL-11, BL-SEL-12, BL-WSP-16, BL-WSP-17, BL-VPT-24, BL-DIR-06, BL-SKT-17, BL-SIM-07), which need no test until built. Seven are the Copilot rows AGENT-10 to AGENT-16, which have had no caller since #124. Four are reachable capabilities with no test: INPUT-13, UI-36, UI-37, and DSL-15.
 
@@ -24,7 +25,7 @@ Table 1. Test class decisions, macos/ scope, 2026-10-17.
 | --- | --- | --- |
 | Unit | present for MadeCore logic and for MadeApp models and helpers | MadeCoreTests holds 951 tests and MadeAppTests holds 200. MadeAppTests uses `@testable import MadeApp` and covers WorkspaceModel, CommandSession, and view helper functions. The following 9 MadeApp source files have no test reference by file or type name: BarControls, CommandHUDOverlayView, CommitNumberField, ContentView, MadeCommands, MCPServerPopoverView, OpenSourceLicensesView, PaneTabs, and ViewCubeOverlayView. MadeCommands has one indirect reference, the FileMenuCommands shortcut constants in MadeDocumentTests. View tests construct view structs and assert model state. They do not render or interact. ConstraintUITests.swift is a Swift Testing suite on view models and is not an XCUITest. |
 | Integration | in-process, plus process-level stdio | StdioProcessTests launches the built `MadeApp --mcp-stdio` and drives it over pipes. In-process suites cross layers: MCPServerTests (TCP listener, framing, IPv6 loopback, non-loopback refusal, disconnects), CADToolsTests, KernelXPCTests (XPC service, restart, breaker), KernelClientTests, PartReloadTests, PartVerificationMCPTests, PluginSkillTests, CrashRecoveryIntegrationTests, MadeDocumentTests (package round trip), and the Metal 4 gated renderer suites. |
-| E2E / UI | layered strategy: XCUITest harness and four viewport layers adopted under ADR-D10 (#549); stdio E2E exists | `macos/UITests/MadeUITests.xcodeproj` UI test target launches script-built `Made.app`. Panel E2E runs on hosted CI with `--force-no-gpu`. Layer 2 offscreen goldens compare rendered reference scenes against baseline images under `macos/Tests/Goldens/` (#321). Layers 3 and 4 run locally via `make test-viewport` with telemetry probes and pre-push pass-record gating. StdioProcessTests (3 tests) covers 11 MCP capabilities end to end and skips when the executable is absent. |
+| E2E / UI | layered strategy: XCUITest harness and four viewport layers adopted under ADR-D10 (#549); stdio E2E exists | `MadeUITests` target in `Made.xcodeproj` launches `Made.app`. Panel E2E runs on hosted CI with `--force-no-gpu`. Layer 2 offscreen goldens compare rendered reference scenes against baseline images under `macos/Tests/Goldens/` (#321). Layers 3 and 4 run locally via `make test-viewport` with telemetry probes and pre-push pass-record gating. StdioProcessTests (3 tests) covers 11 MCP capabilities end to end and skips when the executable is absent. |
 
 Table 2. Per-capability test coverage, macos/ scope, 2026-10-17. Source: closure pass C.
 

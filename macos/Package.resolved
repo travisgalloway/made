@@ -1,13 +1,13 @@
 {
-  "originHash" : "79ebb667f71ff19e9ad859c08a11268243687465c150870eeb2e576c64c56658",
+  "originHash" : "28e0663f125660a8d50337c82b2b73ddde24c5ac6d2a064558999105fddf6692",
   "pins" : [
     {
       "identity" : "euclid",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nicklockwood/Euclid.git",
       "state" : {
-        "revision" : "a123b1cbbb5b7aab49a8b57e12783f7bd39f0cac",
-        "version" : "0.9.6"
+        "revision" : "090adcd1e4f301e76afde6a849248ce27cb4d461",
+        "version" : "0.10.12"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SecondMouseAU/OCCTSwift.git",
       "state" : {
-        "revision" : "0c9f9274e4ff2a4fd422291a45b3560161dbbe64",
-        "version" : "3.0.0"
+        "revision" : "dc3a1e3402c143754d4de1bd4fdaf43bbca56cbd",
+        "version" : "4.0.1"
       }
     }
   ],

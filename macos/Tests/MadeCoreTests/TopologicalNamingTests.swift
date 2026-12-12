@@ -308,8 +308,10 @@ import OCCTSwift
         let scaledUpEdge = try TopologicalResolver.resolveEdge(in: scaledUpShape, reference: topFrontRef)
         #expect(scaledUpEdge.isLine)
         #expect(abs(scaledUpEdge.length - 80.0) < 1e-4)
-        let (f1, f2Opt) = try #require(scaledUpEdge.adjacentFaces(in: scaledUpShape))
-        let f2 = try #require(f2Opt)
+        let adjacent = try #require(scaledUpEdge.adjacentFaces(in: scaledUpShape))
+        #expect(adjacent.count >= 2)
+        let f1 = adjacent[0]
+        let f2 = adjacent[1]
         let n1 = try #require(f1.normal)
         let n2 = try #require(f2.normal)
         let hasTop = n1.z > 0.99 || n2.z > 0.99

@@ -2,7 +2,9 @@
 
 This file provides guidance to coding agents (`CLAUDE.md` and `.github/copilot-instructions.md` symlink here) when working with code in this repository.
 
-`made` (macOS-native Aided Design and Engineering) is a native CAD application. It is a Swift 6 package in `macos/`, with SwiftUI for the interface, Metal 4 for rendering, `nicklockwood/Euclid` for pure-Swift CSG (Tier 1 fast preview engine), and `SecondMouseAU/OCCTSwift` for exact B-Rep geometry and STEP exchange (Tier 2 canonical B-Rep kernel, ADR-D1). An embedded MCP (Model Context Protocol) server lets external agents drive a CAD session over stdio. The GitHub repository is still named `wade`.
+`made` (macOS-native Aided Design and Engineering) is a native CAD application. Its core library (`MadeCore`) is a Swift 6 package in `macos/`, and its application bundle (`Made.app`), embedded kernel XPC service (`MadeKernelService.xpc`), app tests, and UI tests are built by `Made.xcodeproj` (generated from `project.yml` via XcodeGen). It uses SwiftUI for the interface, Metal 4 for rendering, `nicklockwood/Euclid` for pure-Swift CSG (Tier 1 fast preview engine), and `SecondMouseAU/OCCTSwift` for exact B-Rep geometry and STEP exchange (Tier 2 canonical B-Rep kernel, ADR-D1). An embedded MCP (Model Context Protocol) server lets external agents drive a CAD session over stdio. The GitHub repository is still named `wade`.
+
+`openspec/` holds OpenSpec configuration (`openspec/config.yaml`), living specs (`openspec/specs/`), and change proposals (`openspec/changes/`).
 
 `docs/` holds the architecture reference. Start at `docs/README.md`. The most relevant files:
 
@@ -25,22 +27,24 @@ CI (`.github/workflows/ci.yml`) and release packaging (`.github/workflows/releas
 
 Run commands from the repository root using `make`, or directly from `macos/` with `swift`. Direct commands need `--build-system swiftbuild`, because only Swift Build compiles `Shaders.metal`. The package needs Swift 6 tools (`swift-tools-version: 6.2`) and targets macOS 26 on Apple silicon. Building needs the Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`), because shaders compile at build time.
 
-| Task | Root Make Command | Direct Swift Command (in `macos/`) |
+| Task | Root Make Command | Direct Command |
 | --- | --- | --- |
-| Build | `make build` | `swift build --build-system swiftbuild` |
-| Build tests | `make build-tests` | `swift build --build-system swiftbuild --build-tests` |
-| Assemble `Made.app` with the kernel XPC service | `make bundle` | `scripts/bundle-app.sh` (after a build) |
-| Package release archives (dry-run) | `make package` | `scripts/package-release.sh --dry-run` |
-| Run the bundled app | `make run` | `swift run --build-system swiftbuild MadeApp` (no kernel service; geometry runs in process) |
-| Run the bundled app with MCP on stdio | `make run-mcp` | `swift run --build-system swiftbuild MadeApp --mcp-stdio` (no kernel service) |
-| Affected tests (selective against `origin/main`) | `make test-affected` | `scripts/test-affected.sh --base-branch origin/main --mode unit` |
-| All tests | `make test` | `swift test --build-system swiftbuild` |
-| One test class | `make test FILTER=KernelClientTests` | `swift test --build-system swiftbuild --filter KernelClientTests` |
-| One test | `make test FILTER=KernelClientTests/testRapidRequestsConflateToLatestValue` | `swift test --build-system swiftbuild --filter KernelClientTests/testRapidRequestsConflateToLatestValue` |
-| Run UI panel tests | `make test-ui` | `xcodebuild test -project macos/UITests/MadeUITests.xcodeproj -scheme MadeUITests -only-testing:MadeUITests/PanelUITests` |
-| Run viewport E2E tests (Metal 4) | `make test-viewport` | `MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project macos/UITests/MadeUITests.xcodeproj -scheme MadeUITests -only-testing:MadeUITests/ViewportUITests` |
-| Clean artifacts | `make clean` | `swift package clean && rm -rf .build` |
-| Full local CI | `make ci-local` | `swift build --build-system swiftbuild --build-tests && swift test --build-system swiftbuild --skip-build` |
+| Regenerate `Made.xcodeproj` | `make xcode` | `xcodegen generate --spec project.yml` |
+| Build `Made.app` (with XPC service) | `make build` | `xcodebuild -project Made.xcodeproj -scheme Made -destination "platform=macOS" -derivedDataPath macos/.build/Xcode -clonedSourcePackagesDirPath macos/.build build` |
+| Build SwiftPM `MadeCore` | `make build-core` | `swift build --package-path macos --build-system swiftbuild` |
+| Build unit tests | `make build-tests` | `swift build --package-path macos --build-system swiftbuild --build-tests` |
+| Build & sign `macos/.build/Made.app` | `make bundle` | `macos/scripts/bundle-app.sh` |
+| Package release archives (dry-run) | `make package` | `macos/scripts/package-release.sh --dry-run` |
+| Run the bundled app | `make run` | `macos/.build/Made.app/Contents/MacOS/Made` |
+| Run the bundled app with MCP on stdio | `make run-mcp` | `macos/.build/Made.app/Contents/MacOS/Made --mcp-stdio` |
+| Affected tests (selective against `origin/main`) | `make test-affected` | `macos/scripts/test-affected.sh --base-branch origin/main --mode unit` |
+| All unit tests | `make test` | `swift test --package-path macos --build-system swiftbuild` |
+| One test class | `make test FILTER=KernelClientTests` | `swift test --package-path macos --build-system swiftbuild --filter KernelClientTests` |
+| One test | `make test FILTER=KernelClientTests/testRapidRequestsConflateToLatestValue` | `swift test --package-path macos --build-system swiftbuild --filter KernelClientTests/testRapidRequestsConflateToLatestValue` |
+| Run UI panel tests | `make test-ui` | `xcodebuild test -project Made.xcodeproj -scheme Made -only-testing:MadeUITests` |
+| Run viewport E2E tests (Metal 4) | `make test-viewport` | `MADE_UI_REQUIRE_METAL4=1 xcodebuild test -project Made.xcodeproj -scheme Made -only-testing:MadeUITests/ViewportSelectionUITests` |
+| Clean artifacts | `make clean` | `swift package --package-path macos clean && rm -rf macos/.build` |
+| Full local CI | `make ci-local` | `swift build --package-path macos --build-system swiftbuild --build-tests && swift test --package-path macos --build-system swiftbuild --skip-build` |
 | First-time setup (Metal Toolchain and hooks) | `make setup` | `xcodebuild -downloadComponent MetalToolchain` |
 | Install the git hooks | `make hooks` | `git config core.hooksPath .githooks` (run from the repository root) |
 
@@ -52,14 +56,14 @@ Run commands from the repository root using `make`, or directly from `macos/` wi
      - Test-file-only edits (`macos/Tests/MadeCoreTests/<Suite>.swift`, `macos/Tests/MadeAppTests/<Suite>.swift`) execute only the touched Swift Testing suite(s).
      - `MadeApp` source changes (`macos/Sources/MadeApp/**`) execute `MadeAppTests` (skipping the 73 `MadeCoreTests` suites).
      - `MadeCore` source changes (`macos/Sources/MadeCore/**`) execute both `MadeCoreTests` and `MadeAppTests`.
-3. **XCUITest Gating Rule:** Only run expensive `XCUITest` UI automation targets (`make test-ui` / `make test-viewport` against `macos/UITests/MadeUITests.xcodeproj`) when UI/AppKit/SwiftUI/Metal targets (`MadeApp`, `MadeCore`, `MadeKernelService`, `UITests`, or `img/made.icon`) or their transitive dependencies are affected; run unit test targets otherwise.
+3. **XCUITest Gating Rule:** Only run expensive `XCUITest` UI automation targets (`make test-ui` / `make test-viewport` against `Made.xcodeproj`) when UI/AppKit/SwiftUI/Metal targets (`MadeApp`, `MadeCore`, `MadeKernelService`, `UITests`, or `img/made.icon`) or their transitive dependencies are affected; run unit test targets otherwise.
 4. **Fail-Open Full-Suite Bypass:** Both CI and `macos/scripts/test-affected.sh` force a **FULL test suite run** whenever `git diff --name-only origin/main...HEAD` matches global infrastructure, dependency lockfiles, or build/test harness configs:
    - `.github/workflows/**`, `.github/actions/**`, `Makefile`, `Dockerfile*`, `docker-compose*`
    - Lockfiles & package manifests: `macos/Package.resolved`, `macos/Package.swift`, `pnpm-lock.yaml`, `package-lock.json`, `uv.lock`, `poetry.lock`, `requirements*.txt`, `go.mod`, `go.sum`, `Cargo.lock`
    - Test & build harness configs: `*.xcodeproj/project.pbxproj`, `*.xctestplan`, `*.xcscheme`, `macos/scripts/bundle-app.sh`, `macos/scripts/test-affected.sh`, `macos/Support/**`, `.githooks/**`, `tsconfig*.json`, `vitest.config.*`, `jest.config.*`, `playwright.config.*`, `pyproject.toml`, `pytest.ini`, `conftest.py`, `build.rs`, `rust-toolchain*`
 5. **Main / Merge Queue Backstop:** Pull requests run selective tests for fast feedback, while `push` to `main`, `merge_group`, and release tags run the full test suite.
 
-Tests use Swift Testing (`@Test`) in 91 unit test files, 73 under `macos/Tests/MadeCoreTests` and 18 under `macos/Tests/MadeAppTests`. End-to-end and UI testing is organized into four validation layers under ADR-D10, using XCUITest in `macos/UITests/MadeUITests.xcodeproj` and offscreen golden image comparisons under `macos/Tests/Goldens/`.
+Tests use Swift Testing (`@Test`) in 91 unit test files, 73 under `macos/Tests/MadeCoreTests` and 18 under `macos/Tests/MadeAppTests`. End-to-end and UI testing is organized into four validation layers under ADR-D10, using the `MadeUITests` target in `Made.xcodeproj` and offscreen golden image comparisons under `macos/Tests/Goldens/`.
 
 The pre-commit and pre-push hooks (`.githooks/`) run every suite that calls `MTLCreateSystemDefaultDevice` when the change touches `macos/`. A failure or a skipped test blocks the commit or push, because CI runners may have no GPU. When a push touches `macos/Sources/MadeApp/`, `macos/Sources/MadeCore/Viewport/`, `macos/Sources/MadeCore/Input/`, or `macos/UITests/`, the pre-push hook verifies that a pass record exists at `macos/.build/viewport-pass/<tree-hash>` produced by `make test-viewport`. The hook runs no UI tests directly, avoiding keyboard and window focus disruption. The pre-push hook also blocks when the pushed ref is not the clean checkout, because the tests run against the working tree. Bypass deliberately with `git commit --no-verify` or `git push --no-verify`.
 
@@ -68,15 +72,17 @@ The pre-commit and pre-push hooks (`.githooks/`) run every suite that calls `MTL
 ## Layout
 
 ```
+project.yml                XcodeGen specification for Made.xcodeproj (Made, MadeKernelService, MadeAppTests, MadeUITests)
+Made.xcodeproj/            Generated Xcode project consuming local SwiftPM package macos/ (MadeCore)
+openspec/                  OpenSpec config, living specs, and change proposals
 macos/
   Package.swift            MadeCore (library), MadeApp and MadeKernelService (executables), MadeCoreTests, MadeAppTests
   Support/                 Info.plist files and Hardened Runtime entitlements for Made.app and the kernel XPC service
-  scripts/bundle-app.sh    Assembles .build/Made.app with Contents/XPCServices/MadeKernelService.xpc (make bundle),
-                           applies version metadata and entitlements, and signs inside-out
+  scripts/bundle-app.sh    Builds and signs macos/.build/Made.app via Made.xcodeproj (make bundle) with inside-out signing
   scripts/test-affected.sh Resolves affected SwiftPM unit test suites/targets and XCUITest targets (make test-affected)
-  scripts/package-release.sh Assembles and packages signed .dmg and .zip distribution archives with SHA256 checksums (make package)
+  scripts/package-release.sh Builds and packages signed .dmg and .zip distribution archives with SHA256 checksums (make package)
   scripts/fetch-helpers.sh Acquires, verifies, or stubs pinned arm64 CAE helper binaries in Support/Helpers (make fetch-helpers)
-  UITests/                 MadeUITests.xcodeproj UI test target launching script-built Made.app (ADR-D10)
+  UITests/                 XCUITest sources built as MadeUITests target in Made.xcodeproj (ADR-D10)
   Sources/MadeCore/
     Kernel/                Types.swift (wire contract), KernelClient actor, KernelEngine, LocalKernelEngine, MeshStorage, EuclidEngine, OCCTEngine, TopologicalResolver, Geometry, ShapeEvaluator, ShapeNode, Transform, KernelClient+Default, FaultInjectingKernelClient, SketchEntity, SketchDOFStatus, HoleStandards
     Kernel/XPC/            KernelWire, KernelServiceHandler (service side), XPCKernelEngine (app side)
